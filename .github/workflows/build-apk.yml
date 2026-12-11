@@ -1,0 +1,47 @@
+name: Build Split Prompt APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Parser tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/parser"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/parser" app/src/main/java/local/splitprompt/next/Parser.java tests/ParserChecks.java
+          java -cp "$RUNNER_TEMP/parser" local.splitprompt.next.ParserChecks
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$root" >> "$GITHUB_ENV"
+          if [[ ! -f "$root/platforms/android-35/android.jar" || ! -x "$root/build-tools/35.0.0/apksigner" ]]; then
+            for bin in "$root"/cmdline-tools/latest/bin/sdkmanager "$root"/cmdline-tools/*/bin/sdkmanager; do
+              if [[ -x "$bin" ]]; then
+                set +o pipefail
+                yes | "$bin" --sdk_root="$root" --licenses
+                set -o pipefail
+                "$bin" --sdk_root="$root" 'platforms;android-35' 'build-tools;35.0.0'
+                exit 0
+              fi
+            done
+            echo 'Android SDK command-line tools not found'; exit 1
+          fi
+      - name: Build and verify
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SplitPrompt-Android
+          path: app/build/outputs/apk/debug/app-debug.apk
