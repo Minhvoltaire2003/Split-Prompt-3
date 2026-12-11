@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+ namespace 'local.splitprompt.next'
+ compileSdk 35
+ defaultConfig { applicationId 'local.splitprompt.next'; minSdk 26; targetSdk 35; versionCode 6; versionName '5.0.1' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.zxing:core:3.5.3' }

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Split Prompt</title>
+<style>
+html,body{margin:0}
+body{padding:16px 10px;background:#e9ebf1;font-family:'Google Sans Flex','Google Sans','Roboto Flex',Roboto,'Segoe UI',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){body{background:#06080c}}
+.note-top{max-width:400px;margin:0 auto 10px;font:12px/1.4 system-ui,sans-serif;color:#667}
+@media(prefers-color-scheme:dark){.note-top{color:#99a}}
+#r8{--acc:#4f6ef7;--bg:#f5f6fa;--s0:#ffffff;--s1:color-mix(in oklab,var(--acc) 6%,#ffffff);--s2:color-mix(in oklab,var(--acc) 13%,#ffffff);--ink:#141826;--mut:#4f5768;--line:#e3e6ee;--ai:color-mix(in oklab,var(--acc) 72%,#000);--fill:color-mix(in oklab,var(--acc) 78%,#000);--pos:#0f7a52;--neg:#b3261e;--t1:13px;--t2:14px;--t3:16px;--t4:20px;--t5:30px;max-width:400px;margin:auto;font:400 var(--t2)/1.45 inherit;font-family:inherit;color:var(--ink)}
+#r8:has(#r8-dark:checked){--bg:#0e1118;--s0:#171b24;--s1:color-mix(in oklab,var(--acc) 9%,#171b24);--s2:color-mix(in oklab,var(--acc) 20%,#1b202a);--ink:#eceff6;--mut:#b9c0cf;--line:#2a303d;--ai:color-mix(in oklab,var(--acc) 55%,#fff);--fill:color-mix(in oklab,var(--acc) 70%,#000);--pos:#5fd3a0;--neg:#ff8f87}
+@media(prefers-color-scheme:dark){#r8:not(:has(#r8-light:checked)){--bg:#0e1118;--s0:#171b24;--s1:color-mix(in oklab,var(--acc) 9%,#171b24);--s2:color-mix(in oklab,var(--acc) 20%,#1b202a);--ink:#eceff6;--mut:#b9c0cf;--line:#2a303d;--ai:color-mix(in oklab,var(--acc) 55%,#fff);--fill:color-mix(in oklab,var(--acc) 70%,#000);--pos:#5fd3a0;--neg:#ff8f87}}
+#r8:has(#r8-c2:checked){--acc:#0f9d8a}#r8:has(#r8-c3:checked){--acc:#7c5cff}#r8:has(#r8-c4:checked){--acc:#e2574c}#r8:has(#r8-c5:checked){--acc:#d08a00}#r8:has(#r8-c6:checked){--acc:#d14b8f}
+#r8 *{box-sizing:border-box;min-width:0}
+#r8 .x{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#r8 h2,#r8 h3,#r8 p{margin:0}
+#r8 .phone{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:32px;overflow:hidden;font-size:var(--t2);line-height:1.45}
+#r8 .scr{display:none;padding:16px 16px 96px}
+#r8:has(#r8-home:checked) .s1,#r8:has(#r8-act:checked) .s2,#r8:has(#r8-ins:checked) .s3,#r8:has(#r8-set:checked) .s4{display:block}
+#r8 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:14px}
+#r8 .eyebrow{font-size:var(--t1);color:var(--mut);letter-spacing:.02em}
+#r8 h2{font-size:24px;font-weight:500;letter-spacing:-.02em}
+#r8 h3{font-size:var(--t3);font-weight:500}
+#r8 .mut{color:var(--mut);font-size:var(--t1)}
+#r8 .num{font-variant-numeric:tabular-nums}
+#r8 .pill{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:var(--t1);font-weight:500;white-space:nowrap}
+#r8 .card{background:var(--s0);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
+#r8 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#r8 .hero{border-radius:20px;padding:18px;color:#fff;background:radial-gradient(130% 120% at 100% 0%,var(--acc) 0%,transparent 60%),linear-gradient(150deg,color-mix(in oklab,var(--acc) 55%,#0b1020),#0b1020)}
+#r8:has(#r8-solid:checked) .hero{background:color-mix(in oklab,var(--acc) 45%,#0b1020)}
+#r8 .hero .eyebrow{color:#dfe5f5}
+#r8 .hero .big{font-size:var(--t5);font-weight:400;letter-spacing:-.03em;margin:2px 0 10px}
+#r8 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#r8 .hero .chip{flex:none;background:rgba(255,255,255,.14);border-radius:12px;padding:6px 10px;font-size:var(--t1)}
+#r8 .hero .chip b{display:block;font-weight:500;font-size:var(--t2)}
+#r8 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#r8 .two .card{margin:0;padding:14px}
+#r8 .stat{font-size:var(--t4);font-weight:500;letter-spacing:-.01em;margin-top:2px}
+#r8 .pos{color:var(--pos)}#r8 .neg{color:var(--neg)}
+#r8 .row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#r8 .hd+.row,#r8 .row.first{border-top:0}
+#r8 .ic{width:36px;height:36px;border-radius:12px;background:var(--s2);display:grid;place-items:center;font-size:16px}
+#r8 .nm{font-size:var(--t2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#r8 .sub{font-size:var(--t1);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#r8 .amt{font-size:var(--t2);font-weight:500;text-align:right;white-space:nowrap}
+#r8 .acts{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
+#r8 .btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:999px;border:0;font:inherit;font-size:var(--t2);font-weight:500;background:var(--s2);color:var(--ink);cursor:pointer}
+#r8 .btn.p{background:var(--fill);color:#fff}
+#r8 .bar{height:6px;border-radius:6px;background:var(--s1);overflow:hidden;margin-top:6px}
+#r8 .bar i{display:block;height:100%;border-radius:6px;background:var(--acc)}
+#r8 .bar i.o{background:var(--neg)}
+#r8 .cat{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:8px 0}
+#r8 .cat .l{display:flex;justify-content:space-between;gap:8px;font-size:var(--t2)}
+#r8 .seg{display:inline-flex;background:var(--s1);border-radius:999px;padding:3px}
+#r8 .seg label{height:34px;display:grid;place-items:center;padding:0 12px;border-radius:999px;font-size:var(--t1);font-weight:500;color:var(--mut);cursor:pointer}
+#r8 .ci,#r8 .wk{display:none}
+#r8:has(#r8-ki:checked) .ci,#r8:has(#r8-pw:checked) .wk{display:block}
+#r8:has(#r8-ki:checked) .co,#r8:has(#r8-pw:checked) .mo{display:none}
+#r8:has(#r8-ko:checked) [for=r8-ko],#r8:has(#r8-ki:checked) [for=r8-ki],#r8:has(#r8-pm:checked) [for=r8-pm],#r8:has(#r8-pw:checked) [for=r8-pw],#r8:has(#r8-auto:checked) [for=r8-auto],#r8:has(#r8-light:checked) [for=r8-light],#r8:has(#r8-dark:checked) [for=r8-dark],#r8:has(#r8-grad:checked) [for=r8-grad],#r8:has(#r8-solid:checked) [for=r8-solid]{background:var(--s0);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#r8 nav{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 12px;background:var(--s0);border-top:1px solid var(--line)}
+#r8 nav label{display:grid;justify-items:center;gap:2px;font-size:var(--t1);font-weight:500;color:var(--mut);cursor:pointer}
+#r8 nav .ip{width:56px;height:30px;border-radius:999px;display:grid;place-items:center}
+#r8 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#r8:has(#r8-home:checked) [for=r8-home],#r8:has(#r8-act:checked) [for=r8-act],#r8:has(#r8-ins:checked) [for=r8-ins],#r8:has(#r8-set:checked) [for=r8-set]{color:var(--ink)}
+#r8:has(#r8-home:checked) [for=r8-home] .ip,#r8:has(#r8-act:checked) [for=r8-act] .ip,#r8:has(#r8-ins:checked) [for=r8-ins] .ip,#r8:has(#r8-set:checked) [for=r8-set] .ip{background:var(--s2);color:var(--ai)}
+#r8 .search{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;background:var(--s0);border:1px solid var(--line);color:var(--mut)}
+#r8 .fl{display:flex;gap:6px;overflow-x:auto;margin:10px 0 2px;scrollbar-width:none}
+#r8 .day{font-size:var(--t1);color:var(--mut);font-weight:500;margin:16px 4px 0}
+#r8 details.row{display:block;padding:0}
+#r8 details.row summary{list-style:none;display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 0;cursor:pointer}
+#r8 details.row summary::-webkit-details-marker{display:none}
+#r8 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--s1);border-radius:12px;padding:12px;margin-bottom:10px;font-size:var(--t1)}
+#r8 .kv span:nth-child(odd){color:var(--mut)}
+#r8 .verdict{border-radius:20px;padding:16px;background:var(--s2);margin-top:4px}
+#r8 .verdict .big{font-size:var(--t5);font-weight:400;letter-spacing:-.03em}
+#r8 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#r8 .kp div{background:var(--s0);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+#r8 .kp b{display:block;font-size:var(--t3);font-weight:500;margin-top:2px}
+#r8 svg.ch{width:100%;height:auto;display:block;margin-top:8px;cursor:pointer}
+#r8 svg.ch text{fill:var(--mut);font-size:10.5px;font-family:inherit}
+#r8 svg.ch .g{stroke:var(--line)}
+#r8 svg.ch .av{stroke:var(--mut);stroke-dasharray:3 4}
+#r8 svg.ch .ln{fill:none;stroke:var(--ai);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#r8 svg.ch .dt{fill:var(--s0);stroke:var(--ai);stroke-width:2}
+#r8 svg.ch .lt{fill:var(--ai)}
+#r8 .bud{padding:8px 0;border-top:1px solid var(--line)}
+#r8 .hd+.bud{border-top:0}
+#r8 .bud .l{display:flex;justify-content:space-between;gap:8px;font-size:var(--t2)}
+#r8 .act{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#r8 .act:first-child{border-top:0}
+#r8 .act .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--ai);font-size:var(--t1);font-weight:600}
+#r8 .act .sub{white-space:normal}
+#r8 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:var(--t2)}
+#r8 .hd+.set{border-top:0}
+#r8 .sw{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#r8 .sw label{width:40px;height:40px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 2px var(--s0),0 0 0 3px var(--line)}
+#r8:has(#r8-c1:checked) [for=r8-c1],#r8:has(#r8-c2:checked) [for=r8-c2],#r8:has(#r8-c3:checked) [for=r8-c3],#r8:has(#r8-c4:checked) [for=r8-c4],#r8:has(#r8-c5:checked) [for=r8-c5],#r8:has(#r8-c6:checked) [for=r8-c6]{box-shadow:0 0 0 2px var(--s0),0 0 0 4px var(--ink)}
+#r8 input[type=color]{width:40px;height:40px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
+#r8 .lock{border-radius:20px;padding:16px 12px;background:radial-gradient(100% 80% at 0% 0%,color-mix(in oklab,var(--acc) 45%,transparent),transparent 60%),#0c0f16}
+#r8 .lock .clk{color:#fff;font-size:40px;font-weight:300;text-align:center}
+#r8 .ntf{border-radius:20px;padding:14px;background:#f7f8fb;color:#151821;margin-top:10px}
+#r8 .ntf .a{display:flex;gap:6px;margin-top:10px}
+#r8 :is(label,button,summary,input,select,svg):focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+#r8 [role=status]{font-size:var(--t1);color:var(--ai);min-height:1em;margin-top:6px}
+#r8 :is(#manage,#manageBudgets,#manageAccounts,#pSplit) .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#r8 :is(#manage,#manageBudgets,#manageAccounts,#pSplit) .wide{grid-column:1/-1}
+#r8 :is(#manage,#manageBudgets,#manageAccounts,#pSplit) :is(input:not([type=checkbox]),select){display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--ink);font:inherit}
+#r8 :is(#manage,#manageBudgets,#manageAccounts,#pSplit) form+form{margin-top:12px}
+#r8 #budgetHome .l{flex-wrap:wrap}
+#r8 .extra{margin-top:8px}#r8 .extra summary{cursor:pointer;color:var(--ai);font-weight:500}#r8 .extra .btn{margin:5px 5px 0 0}
+#r8 dialog{width:min(360px,calc(100% - 32px));max-height:85dvh;overflow:auto;background:var(--s0);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px;font:inherit}#r8 dialog::backdrop{background:#0008}
+#r8 dialog label{display:block;margin:10px 0}#r8 dialog :is(input,select){display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--ink);font:inherit}#r8 dialog .btn{margin:5px 5px 0 0}#r8 [hidden]{display:none!important}
+#r8 #noticeBody{display:block;width:100%;text-align:left;background:none;border:0;padding:4px 0 0;color:#151821;font:inherit;cursor:pointer}#r8 #noticeTitle{display:block;font-size:16px;font-weight:500}#r8 #noticeLine{display:block;font-size:14px;color:#4a5060}#r8 #noticeActions button{flex:1;min-height:34px;border:0;border-radius:999px;background:#e8ebf3;color:#25365c;font:inherit;font-size:var(--t1);font-weight:500;cursor:pointer;padding:4px 7px}#r8 .notice-demo select{display:block;width:100%;padding:7px;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--ink);font:inherit}
+/* v3 additions */
+#r8 .tb{display:flex;align-items:center;gap:8px}
+#r8 .addb{height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--fill);color:#fff;font:inherit;font-size:var(--t1);font-weight:500;cursor:pointer;white-space:nowrap}
+#r8 .hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#r8 .ib{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;padding:0}
+#r8 .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#r8 .ib .sl{display:none}#r8 .ib[aria-pressed=true] .sl{display:inline}
+#r8 .hero button.chip{border:0;color:#fff;font:inherit;font-size:var(--t1);text-align:left;cursor:pointer}
+#r8 #reviewCard.done{padding:12px 16px}
+#r8 #reviewCard.done .hd{display:none}
+#r8 .caught{display:flex;align-items:center;gap:8px;color:var(--pos);font-weight:500}
+#r8 .tap{cursor:pointer}
+#r8 button.cat,#r8 button.row{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#r8 button.cat{border:0}
+#r8 .bw{position:relative;margin-top:6px}#r8 .bw .bar{margin-top:0}
+#r8 .pace{position:absolute;top:-3px;width:2px;height:12px;border-radius:2px;background:var(--ink);opacity:.55}
+#r8 .settle{grid-column:2/4;justify-self:start;height:34px}
+#r8 .search input{flex:1;height:100%;border:0;background:none;color:var(--ink);font:inherit;outline:none}
+#r8 .fl button,#r8 .fl select{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--s0);color:var(--ink);font:inherit;font-size:var(--t1);cursor:pointer}
+#r8 .fl button[aria-pressed=true]{background:var(--s2);border-color:transparent;font-weight:500}
+#r8 .readout{min-height:1.4em;margin:4px 0 2px;font-size:var(--t1);font-weight:500}
+#r8 .dl{font-size:var(--t1);margin-left:6px;white-space:nowrap}
+#r8 .menu{padding-top:4px;padding-bottom:4px}
+#r8 .menu .set{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:52px}
+#r8 .menu .set:first-child{border-top:0}
+#r8 .menu .ico{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--s2);margin-right:10px}
+#r8 .tog{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;border:0}
+#r8 .tog::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+#r8 .tog:checked{background:var(--fill)}#r8 .tog:checked::after{left:24px}
+#r8 .cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px;border:0;padding:0}
+#r8 .cg legend{padding:0;margin-bottom:6px;font-size:var(--t1);color:var(--mut)}
+#r8 dialog .cg label{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:14px;font-size:var(--t1);text-align:center;cursor:pointer;background:var(--s0);overflow-wrap:anywhere}
+#r8 dialog .cg label .e{font-size:20px}
+#r8 dialog .cg input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+#r8 dialog .cg label:has(input:checked){background:var(--s2);border-color:var(--acc);font-weight:500}
+#r8 dialog .cg label:has(input:focus-visible){outline:2px solid var(--ai);outline-offset:2px}
+#r8 dialog label.chk{display:flex;align-items:center;gap:10px;margin:8px 0}
+#r8 dialog input[type=checkbox],#r8 .chk input{display:inline-block;width:20px;height:20px;margin:0;flex:none}
+#r8 .chk{display:flex;align-items:center;gap:10px;padding:8px 0}
+#r8 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(368px,calc(100% - 32px));display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:12px 14px;border-radius:14px;background:#1d2230;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:5;font-size:var(--t2)}
+#r8 svg.ch.m:focus-visible{outline:none}
+#r8 .s4 .set select{padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--ink);font:inherit;max-width:60%}
+#r8 dialog textarea{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--ink);font:inherit;resize:vertical}
+#r8 .qr{display:grid;justify-items:center;gap:6px;background:#fff;color:#151821;border-radius:14px;padding:12px;margin:8px 0;font-size:var(--t1);text-align:center}
+#r8 .lockscr{position:absolute;inset:0;z-index:4;background:var(--bg);display:flex;justify-content:center;align-items:flex-start;padding:160px 24px 0}
+#r8 .lockbox{text-align:center;display:grid;gap:10px;justify-items:center}#r8 .lockic{font-size:44px}
+#r8 .wall{margin-top:12px;border-radius:20px;padding:22px 18px;background:linear-gradient(160deg,#2b3550,#0e1320)}
+#r8 .widget{background:rgba(255,255,255,.94);color:#151821;border-radius:22px;padding:14px 16px;max-width:280px;display:grid;gap:6px}
+#r8 .widget .wt{font-size:12px;color:#5a6070}#r8 .widget .wn{font-size:22px;font-weight:500}#r8 .widget .bar{background:#e6e9f2}
+#r8 .widget button{justify-self:start;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--fill);color:#fff;font:inherit;font-size:var(--t1);font-weight:500;cursor:pointer}
+#r8 .rulehint{margin-top:6px}
+#r8 #toast button{flex:none;border:0;background:none;color:color-mix(in oklab,var(--acc) 50%,#fff);font:inherit;font-weight:600;cursor:pointer;padding:6px 8px}
+
+body{padding:0}#r8 .phone{border-radius:0;border:0;min-height:100dvh}#r8 .scr{padding-bottom:104px}#r8 nav{position:fixed;left:0;right:0;bottom:0;z-index:3}#r8 .lockscr{position:fixed;z-index:4}
+#r8 .period{position:relative;display:inline-flex;align-items:center;min-height:34px}#r8 .period input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}#r8 .period:focus-within{outline:2px solid var(--ai)}
+#r8 .bind{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:8px 0}#r8 .bind select{width:100%;padding:8px;background:var(--s1);color:var(--ink)}#r8 .delta{font-size:var(--t1);margin-left:6px;white-space:nowrap}#r8 svg.ch [data-point]{cursor:pointer}#r8 svg.ch [data-point]:focus-visible circle:last-child{stroke:var(--ink);stroke-width:3}
+#r8 .budgetGroup{margin-top:16px}#r8 .budgetGroup h4{margin:0 0 4px;color:var(--mut);font-size:var(--t1);font-weight:500}#r8 .budgetRow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#r8 .budgetButtons{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}#r8 .budgetRemove{color:var(--neg)}
+#r8 .why,#r8 .preview{font-size:var(--t1);color:var(--mut);background:var(--s1);border-radius:10px;padding:8px 10px;margin:8px 0}#r8 .insight{padding:10px 0;border-top:1px solid var(--line)}#r8 .hd+.insight,#r8 .insight:first-child{border-top:0}#r8 .note{font-size:var(--t1);color:var(--mut);margin-top:6px}#r8 .qr img{width:200px;height:200px;image-rendering:pixelated}
+</style>
+<meta content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/></head>
+<body>
+
+<section aria-label="Split Prompt redesigned interface" id="r8">
+<input aria-label="Home" checked="" class="x" id="r8-home" name="r8v" type="radio"/><input aria-label="Activity" class="x" id="r8-act" name="r8v" type="radio"/><input aria-label="Insights" class="x" id="r8-ins" name="r8v" type="radio"/><input aria-label="Settings" class="x" id="r8-set" name="r8v" type="radio"/>
+<input aria-label="Spending" checked="" class="x" id="r8-ko" name="r8k" type="radio"/><input aria-label="Income" class="x" id="r8-ki" name="r8k" type="radio"/>
+<input aria-label="Monthly" checked="" class="x" id="r8-pm" name="r8p" type="radio"/><input aria-label="Weekly" class="x" id="r8-pw" name="r8p" type="radio"/>
+<input aria-label="Auto theme" checked="" class="x" id="r8-auto" name="r8t" type="radio"/><input aria-label="Light theme" class="x" id="r8-light" name="r8t" type="radio"/><input aria-label="Dark theme" class="x" id="r8-dark" name="r8t" type="radio"/>
+<input aria-label="Gradient card" checked="" class="x" id="r8-grad" name="r8h" type="radio"/><input aria-label="Solid card" class="x" id="r8-solid" name="r8h" type="radio"/>
+<input aria-label="Blue" checked="" class="x" id="r8-c1" name="r8c" type="radio"/><input aria-label="Teal" class="x" id="r8-c2" name="r8c" type="radio"/><input aria-label="Violet" class="x" id="r8-c3" name="r8c" type="radio"/><input aria-label="Coral" class="x" id="r8-c4" name="r8c" type="radio"/><input aria-label="Amber" class="x" id="r8-c5" name="r8c" type="radio"/><input aria-label="Rose" class="x" id="r8-c6" name="r8c" type="radio"/>
+<div class="phone">
+<section aria-label="Home" class="scr s1">
+<div class="top"><div><p class="eyebrow" id="greet">Hello</p><h2>Overview</h2></div><div class="tb"><label class="mut period"><span id="homePeriod"></span> ▾<input aria-label="Month" id="homeMonth" type="month"/></label><button class="addb" data-add="" type="button">+ Add</button></div></div>
+<div class="card" id="reviewCard"><div class="hd"><h3>To review</h3><span class="pill" data-c="">0</span></div><p class="caught" hidden="" id="caught">All caught up</p><div id="queue"></div></div>
+<div class="hero"><div class="hrow"><p class="eyebrow">Total assets</p><button aria-label="Hide balances" aria-pressed="false" class="ib" id="hideBal" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><path class="sl" d="M4 4l16 16"></path></svg></button></div><p class="big num" id="total"></p>
+<div class="chips" id="chips"></div></div>
+<div class="two"><div class="card"><p class="mut">Money in · my share</p><p class="stat num pos" id="statIn"></p></div><div class="card"><p class="mut">Money out · my share</p><p class="stat num" id="statOut"></p></div></div>
+<div class="card" hidden="" id="autoCard"><div class="hd"><h3>Saved automatically</h3><button class="btn" id="autoClear" type="button">Clear</button></div><p class="mut">Matched your split rules. Tap Change if one is wrong.</p><div id="autoList"></div></div>
+<div class="card"><div class="hd"><h3>Budget status</h3><span class="mut"><span id="budgetPeriod"></span> · my share</span></div><div id="budgetHome"></div><p class="mut extra">The tick shows where an even pace would put you today. Tap a category to edit its limit.</p></div>
+<div class="card" id="sharedCard"><div class="hd"><h3>Shared balances</h3><span class="mut">Unsettled</span></div><div id="sharedRows"></div><details class="extra"><summary>View shared transactions</summary><div id="settlementList"></div></details></div>
+</section>
+<section aria-label="Activity" class="scr s2">
+<div class="top"><h2>Activity</h2><div class="tb"><label class="mut period"><span id="actPeriod"></span> ▾<input aria-label="Month" id="actMonth" type="month"/></label><button class="addb" data-add="" type="button">+ Add</button></div></div>
+<label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search transactions" id="actSearch" placeholder="Search merchant, note, person" type="search"/></label>
+<div class="fl" id="actFilters"><button aria-pressed="true" data-f="all" type="button">All</button><button aria-pressed="false" data-f="in" type="button">Money in</button><button aria-pressed="false" data-f="out" type="button">Money out</button><button aria-pressed="false" data-f="split" type="button">Split</button><select aria-label="Filter by source" id="fSrc"></select><select aria-label="Filter by category" id="fCat"></select></div><div id="ledger"></div></section>
+<section aria-label="Insights" class="scr s3"><div class="top"><div><p class="eyebrow"><span id="insPeriod"></span> · my share only</p><h2>Insights</h2></div></div><div class="verdict" id="insSummary"></div><p class="note" id="insNote"></p><div class="kp" id="insKpi"></div>
+<div class="card"><div class="hd"><h3>What changed</h3><span class="mut" id="drvSub"></span></div><div id="drivers"></div></div>
+<div class="card" id="fcCard"><div class="hd"><h3>Month-end forecast</h3></div><div id="forecast"></div></div>
+<div class="card"><div class="hd"><h3>Shared fairness</h3><span class="mut">Last 3 months</span></div><div id="fair"></div></div>
+<div class="card"><div class="hd"><h3>Spending trend</h3><div class="seg"><label for="r8-pm">Month</label><label for="r8-pw">Week</label></div></div><div id="trend"></div></div>
+<div class="card"><div class="hd"><h3>Category contribution</h3><div class="seg"><label for="r8-ko">Spending</label><label for="r8-ki">Income</label></div></div><div id="mix"></div></div>
+<div class="card"><div class="hd"><h3>Frequent small purchases</h3><span class="mut">Last 30 days</span></div><div id="leaks"></div></div><p class="mut extra">Rule-based insights from your log · not AI</p></section>
+<section aria-label="Settings" class="scr s4">
+<div class="top"><h2 id="setTitle">Settings</h2></div>
+<button class="btn" hidden="" id="setBack" type="button">‹ Settings</button>
+<div class="card menu" id="setMenu">
+<button class="set" data-page="pAppear" type="button"><span><span aria-hidden="true" class="ico">🎨</span>Appearance</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="pSplit" type="button"><span><span aria-hidden="true" class="ico">👥</span>Splitting</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="manage" type="button"><span><span aria-hidden="true" class="ico">🏷️</span>Categories</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="manageBudgets" type="button"><span><span aria-hidden="true" class="ico">🎯</span>Monthly budgets</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="manageAccounts" type="button"><span><span aria-hidden="true" class="ico">🏦</span>Accounts</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="pNotice" type="button"><span><span aria-hidden="true" class="ico">🔔</span>Notifications</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="pBackup" type="button"><span><span aria-hidden="true" class="ico">💾</span>Backup and restore</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="pSecure" type="button"><span><span aria-hidden="true" class="ico">🔒</span>Privacy and security</span><span aria-hidden="true" class="mut">›</span></button>
+<button class="set" data-page="pWidget" type="button"><span><span aria-hidden="true" class="ico">📱</span>Home-screen widget</span><span aria-hidden="true" class="mut">›</span></button>
+</div>
+<div class="card sp" hidden="" id="pAppear"><div class="hd"><h3>Appearance</h3></div>
+<div class="set"><label for="pLang">Language</label><select id="pLang"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
+<div class="set"><span>Theme</span><div class="seg"><label for="r8-auto">Auto</label><label for="r8-light">Light</label><label for="r8-dark">Dark</label></div></div>
+<div class="set"><span>Accent<br/><span class="mut" data-h="">Blue</span></span><div class="sw"><label for="r8-c1" style="background:#4f6ef7" title="Blue"></label><label for="r8-c2" style="background:#0f9d8a" title="Teal"></label><label for="r8-c3" style="background:#7c5cff" title="Violet"></label><label for="r8-c4" style="background:#e2574c" title="Coral"></label><label for="r8-c5" style="background:#d08a00" title="Amber"></label><label for="r8-c6" style="background:#d14b8f" title="Rose"></label><input aria-label="Custom accent colour" data-k="" type="color" value="#4f6ef7"/></div></div>
+<div class="set"><span>Balance card</span><div class="seg"><label for="r8-grad">Gradient</label><label for="r8-solid">Solid</label></div></div>
+</div>
+<div class="card sp" hidden="" id="pSplit"><div class="hd"><h3>Splitting</h3></div>
+<div class="set"><label for="pAsk">Ask to split new transactions<br/><span class="mut">Adds a Split button to bank alerts</span></label><input class="tog" id="pAsk" type="checkbox"/></div>
+<form id="splitForm"><div class="fields"><label>Money out · my share (%)<input max="99" min="1" name="out" required="" step="1" type="number"/></label><label>Usually split with<select name="outPerson"></select></label><label>Money in · my share (%)<input max="99" min="1" name="in" required="" step="1" type="number"/></label><label>Usually split with<select name="inPerson"></select></label></div><button class="btn p">Save split defaults</button></form>
+<h3 style="margin-top:16px">People</h3><div id="peopleList"></div>
+<form id="addPerson"><div class="fields"><label class="wide">Add a person<input maxlength="35" name="name" placeholder="e.g. Roommate" required=""/></label></div><button class="btn p">Add person</button></form>
+<h3 style="margin-top:18px">Automatic rules</h3><p class="mut">New alerts that match a rule are saved without asking and listed in Home → Saved automatically.</p><div id="ruleList"></div>
+<form id="addRule"><div class="fields"><label>When<select name="type"><option value="cat">Category is</option><option value="merchant">Merchant contains</option></select></label><label id="ruleCatL">Category<select name="cat"></select></label><label hidden="" id="ruleMerL">Merchant<input maxlength="35" name="merchant" placeholder="e.g. Grab"/></label><label>Then<select name="mode"></select></label><label id="rulePctL">My share (%)<input max="99" min="1" name="pct" step="1" type="number" value="60"/></label></div><div class="preview" id="rulePreview"></div><button class="btn p">Add rule</button></form>
+
+<h3 style="margin-top:18px">Recurring payments</h3><p class="mut">Detected repeating payments are saved automatically and never ask to split unless you choose.</p><div id="recurList"></div>
+</div>
+<div class="card sp" hidden="" id="manage"><div class="hd"><h3>Categories</h3></div><p class="mut">Deleting a category removes its budget and moves its transactions to Uncategorized.</p><form id="addCat"><div class="fields"><label>Category name<input maxlength="35" name="label" placeholder="e.g. Subscriptions" required=""/></label><label>Type<select name="type"><option value="out">Spending</option><option value="in">Income</option></select></label></div><button class="btn p">Add category</button></form><div id="catList"></div></div>
+<div class="card sp" hidden="" id="manageBudgets"><div class="hd"><h3>Monthly budgets</h3></div>
+<div class="set"><label for="pBudAl">Alert me at 80% and 100%<br/><span class="mut">Sends a notification when a category reaches each level</span></label><input class="tog" id="pBudAl" type="checkbox"/></div><p class="mut">Set a monthly limit for any spending category or a target for any income category.</p><div id="budgetFields"></div></div>
+<div class="card sp" hidden="" id="manageAccounts"><div class="hd"><h3>Accounts</h3></div><p class="mut">Opening balance is the balance before your first recorded transaction. Bank code and account number are used to create VietQR codes on this phone.</p><form id="saveAccounts"><div id="accountFields"></div><button class="btn p">Save account changes</button></form><form id="addAccount"><div class="fields"><label>New account name<input maxlength="35" name="label" placeholder="e.g. Cash wallet" required=""/></label><label>Opening balance (₫)<input max="1000000000000" min="-1000000000000" name="opening" required="" step="1" type="number" value="0"/></label></div><button class="btn p">Add account</button></form></div>
+<div class="card sp" hidden="" id="pNotice"><div class="hd"><h3>Notifications</h3></div><div id="health"></div><div class="extra"><button class="btn" id="access" type="button">Notification access</button> <button class="btn" id="prompts" type="button">Review prompts</button> <button class="btn" id="test" type="button">Send test prompt</button></div><div class="set"><label for="pRecap">Monthly recap<br/><span class="mut">Summary of last month</span></label><input class="tog" id="pRecap" type="checkbox"/></div><h3 class="extra">Bank and wallet apps</h3><p class="mut">Link each installed bank app to its account. Leave unrelated apps off.</p><div id="bankList"></div><button class="btn" id="rerunSetup" type="button">Run setup again</button></div>
+<div class="card sp" hidden="" id="pSecure"><div class="hd"><h3>Privacy and security</h3></div>
+<div class="set"><label for="pLock">Lock with fingerprint or face<br/><span class="mut">Asks to unlock each time you open the app</span></label><input class="tog" id="pLock" type="checkbox"/></div>
+<button class="btn" id="lockNow" type="button">Lock now</button>
+<h3 style="margin-top:18px">Automatic backup</h3>
+<div class="set"><label for="pAutoBk">Back up weekly<br/><span class="mut" id="bkStatus"></span></label><input class="tog" id="pAutoBk" type="checkbox"/></div>
+<div class="set"><span>Backup folder</span><span class="mut" id="bkFolder"></span> <button class="btn" id="bkPick" type="button">Choose folder</button></div>
+<button class="btn" id="bkNow" type="button">Back up now</button>
+</div>
+<div class="card sp" hidden="" id="pWidget"><div class="hd"><h3>Home-screen widget</h3></div><p class="mut">Long-press your home screen, tap Widgets, then choose Split Prompt.</p><div class="wall"><div class="widget" id="widgetPrev"></div></div></div>
+<div class="card sp" hidden="" id="pBackup"><div class="hd"><h3>Backup and restore</h3></div><p class="mut">Save a JSON copy of your ledger and settings. Restoring replaces them.</p><button class="btn" id="backup">Download backup</button> <button class="btn" id="restore">Restore backup</button><input accept=".json,application/json" hidden="" id="backupFile" type="file"/><p id="backupStatus" role="status"></p></div>
+<p id="editStatus" role="status"></p>
+</section>
+<div class="lockscr" hidden="" id="lockScr"><div class="lockbox"><div aria-hidden="true" class="lockic">🔒</div><h3>Split Prompt is locked</h3><p class="mut">Use your fingerprint, face or screen lock to continue.</p><button class="btn p" id="unlockBtn" type="button">Unlock</button></div></div>
+<dialog aria-labelledby="actionTitle" id="actionDialog"></dialog>
+<dialog aria-labelledby="setupTitle" id="setupDialog"></dialog>
+<nav aria-label="App sections">
+<label for="r8-home"><span class="ip"><svg viewbox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>Home</label>
+<label for="r8-act"><span class="ip"><svg viewbox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg></span>Activity</label>
+<label for="r8-ins"><span class="ip"><svg viewbox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8M15 7h5v5"></path></svg></span>Insights</label>
+<label for="r8-set"><span class="ip"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></span>Settings</label>
+</nav>
+</div>
+<div aria-live="polite" hidden="" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" type="button">Undo</button></div>
+</section><script src="app.js"></script>
+
+
+</body>
+</html>
